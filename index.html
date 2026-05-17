@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>День</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:        #f2f2f7;
+  --surface:   rgba(255,255,255,0.72);
+  --surface2:  rgba(255,255,255,0.9);
+  --border:    rgba(0,0,0,0.08);
+  --border2:   rgba(0,0,0,0.13);
+  --text:      #000;
+  --text2:     #3c3c43;
+  --text3:     rgba(60,60,67,0.6);
+  --sep:       rgba(60,60,67,0.18);
+
+  --c1: #ff3b30;
+  --c2: #34c759;
+  --c3: #ff9500;
+  --c4: #8e8e93;
+  --cr: #af52de;
+
+  --blur: blur(20px) saturate(180%);
+  --r: 13px;
+  --r2: 10px;
+}
+
+html{ background:#f2f2f7; }
+
+body{
+  font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 48px;
+}
+
+/* ── HEADER ── */
+.nav{
+  position: sticky; top: 0; z-index: 100;
+  padding: 52px 20px 0;
+  background: rgba(242,242,247,0.85);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border-bottom: 0.5px solid var(--sep);
+  padding-bottom: 12px;
+}
+.nav-inner{
+  max-width: 680px; margin: 0 auto;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 12px;
+}
+.nav-title{
+  font-size: 2.1rem; font-weight: 700;
+  letter-spacing: -0.5px; line-height: 1;
+}
+.nav-sub{
+  font-size: 0.8rem; font-weight: 400;
+  color: var(--text3); margin-top: 3px;
+  text-transform: capitalize;
+}
+.nav-actions{ display:flex; align-items:center; gap:8px; }
+.notif-pill{
+  font-size: 0.72rem; font-weight: 500;
+  color: var(--text3); background: var(--surface2);
+  border-radius: 999px; padding: 5px 12px;
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 0.5px solid var(--border);
+  cursor: pointer; transition: all .2s;
+  white-space: nowrap;
+}
+.notif-pill:hover{ background:#fff; }
+.notif-pill.on{ color: var(--c2); }
+.notif-pill .bell{ margin-right:4px; }
+
+/* ── SECTIONS ── */
+.page{ max-width:680px; margin:0 auto; padding: 0 20px; }
+
+.section{ margin-top:32px; }
+.section-title{
+  font-size: 0.72rem; font-weight: 600;
+  color: var(--text3); letter-spacing: 0.4px;
+  text-transform: uppercase; margin-bottom: 8px;
+  padding-left: 4px;
+}
+
+/* ── iOS grouped list card ── */
+.list-card{
+  background: var(--surface2);
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 0.5px solid var(--border);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+}
+
+/* ── ADD ROW ── */
+.add-card{
+  background: var(--surface2);
+  border-radius: var(--r);
+  border: 0.5px solid var(--border);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  padding: 14px 16px 12px;
+}
+.add-input{
+  width: 100%;
+  font-family: inherit; font-size: 1rem; font-weight: 400;
+  background: transparent; border: none; outline: none;
+  color: var(--text); padding: 0 0 12px;
+  border-bottom: 0.5px solid var(--sep);
+  margin-bottom: 12px;
+}
+.add-input::placeholder{ color: var(--text3); }
+
+.add-controls{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+/* segmented control */
+.seg{
+  display: flex; gap: 0;
+  background: rgba(118,118,128,0.12);
+  border-radius: 9px; padding: 2px;
+  flex-wrap: wrap;
+}
+.seg-btn{
+  font-family: inherit; font-size: 0.72rem; font-weight: 500;
+  background: transparent; border: none;
+  border-radius: 7px; padding: 5px 10px;
+  cursor: pointer; color: var(--text3);
+  transition: all .18s; white-space: nowrap;
+}
+.seg-btn.active{
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 0.5px 0 rgba(0,0,0,0.06);
+}
+
+.time-input{
+  font-family: inherit; font-size: 0.8rem; font-weight: 400;
+  background: rgba(118,118,128,0.12); border: none;
+  border-radius: 8px; padding: 6px 10px;
+  color: var(--text3); outline: none;
+  cursor: pointer; color-scheme: light;
+  transition: background .2s;
+}
+.time-input:focus{ background: rgba(118,118,128,0.18); color:var(--text); }
+
+.add-btn{
+  margin-left: auto;
+  font-family: inherit; font-size: 0.85rem; font-weight: 600;
+  background: var(--c2); color: #fff;
+  border: none; border-radius: 20px;
+  padding: 8px 18px; cursor: pointer;
+  transition: opacity .2s, transform .12s;
+  white-space: nowrap;
+}
+.add-btn:hover{ opacity: .85; }
+.add-btn:active{ transform: scale(.97); }
+
+/* ── TASK ROW ── */
+.task-row{
+  display: flex; align-items: center;
+  padding: 12px 16px; gap: 13px;
+  border-bottom: 0.5px solid var(--sep);
+  transition: background .15s;
+  cursor: default;
+}
+.task-row:last-child{ border-bottom: none; }
+.task-row:hover{ background: rgba(0,0,0,0.02); }
+
+.t-radio{
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .2s;
+  background: transparent;
+}
+.task-row.done .t-radio{
+  border-color: transparent !important;
+}
+.task-row.done .t-radio::after{
+  content: '';
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: currentColor;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='11' fill='%23000'/%3E%3Cpath d='M6 11.5l3.5 3.5 6.5-6.5' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='11' fill='%23000'/%3E%3Cpath d='M6 11.5l3.5 3.5 6.5-6.5' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-size: cover; -webkit-mask-size: cover;
+}
+
+/* per-quadrant radio colors */
+[data-q="q1"] .t-radio{ border-color: var(--c1); color: var(--c1); }
+[data-q="q2"] .t-radio{ border-color: var(--c2); color: var(--c2); }
+[data-q="q3"] .t-radio{ border-color: var(--c3); color: var(--c3); }
+[data-q="q4"] .t-radio{ border-color: var(--c4); color: var(--c4); }
+
+.t-body{ flex:1; min-width:0; }
+.t-text{
+  font-size: 0.95rem; font-weight: 400;
+  line-height: 1.35; word-break: break-word;
+}
+.task-row.done .t-text{
+  text-decoration: line-through;
+  color: var(--text3);
+}
+.t-time{
+  font-size: 0.72rem; color: var(--text3);
+  margin-top: 2px;
+}
+.t-del{
+  background: none; border: none; cursor: pointer;
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text3); font-size: 0.9rem;
+  opacity: 0; transition: opacity .15s;
+  flex-shrink: 0;
+}
+.task-row:hover .t-del{ opacity: 0.45; }
+.t-del:hover{ opacity: 1 !important; color: var(--c1); }
+
+.q-empty{
+  padding: 20px 16px; font-size: 0.9rem;
+  color: var(--text3); text-align: center;
+}
+
+/* ── QUADRANT HEADER ── */
+.q-head{
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px 9px;
+  border-bottom: 0.5px solid var(--sep);
+  background: rgba(0,0,0,0.015);
+}
+.q-dot{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.q-label{ font-size: 0.78rem; font-weight: 600; flex:1; }
+.q-hint{ font-size: 0.7rem; color: var(--text3); }
+.q-cnt{
+  font-size: 0.72rem; font-weight: 600;
+  color: var(--text3);
+  background: rgba(118,118,128,0.1);
+  border-radius: 999px; padding: 2px 8px;
+}
+
+/* ── RECURRING ── */
+.rec-header{
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px 10px;
+  border-bottom: 0.5px solid var(--sep);
+}
+.rec-icon{ font-size:1rem; }
+.rec-label{ font-size:0.85rem; font-weight:600; flex:1; }
+.rec-prog-text{ font-size:0.72rem; color:var(--text3); }
+.rec-bar-track{
+  height: 2px; background: rgba(118,118,128,0.15);
+  border-radius: 1px; margin: 0 16px;
+  overflow: hidden;
+}
+.rec-bar-fill{
+  height: 2px; background: var(--cr);
+  border-radius: 1px; transition: width .4s ease;
+}
+
+.rec-chips{
+  display: flex; flex-wrap: wrap; gap: 7px;
+  padding: 12px 16px 14px;
+}
+.rec-chip{
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(118,118,128,0.1);
+  border: none; border-radius: 20px;
+  padding: 6px 12px;
+  font-family: inherit; font-size: 0.8rem; font-weight: 500;
+  color: var(--text2); cursor: pointer;
+  transition: all .18s;
+}
+.rec-chip:hover{ background: rgba(118,118,128,0.16); }
+.rec-chip.done{
+  background: rgba(175,82,222,0.12);
+  color: var(--cr);
+}
+.rec-chip.done .rc-name{ text-decoration: line-through; opacity:.6; }
+.rc-check{ font-size:0.75rem; }
+.rc-time{ font-size: 0.7rem; opacity:.6; }
+.rc-del{
+  background:none;border:none;cursor:pointer;
+  color:var(--text3);font-size:.8rem;padding:0 0 0 2px;
+  opacity:0;transition:opacity .15s;line-height:1;
+}
+.rec-chip:hover .rc-del{ opacity:.5; }
+.rc-del:hover{ opacity:1 !important; color:var(--c1); }
+
+/* ── FOOTER ACTIONS ── */
+.footer-actions{
+  margin-top: 12px;
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.footer-btn{
+  font-family: inherit; font-size: 0.82rem; font-weight: 400;
+  background: var(--surface2); color: var(--text3);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r2); padding: 9px 16px;
+  cursor: pointer;
+  transition: background .18s, color .18s;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+}
+.footer-btn:hover{ background:#fff; color: var(--text); }
+.footer-btn.red:hover{ color: var(--c1); }
+
+/* ── TOAST ── */
+#toast{
+  position: fixed; bottom: 24px; left:50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  color: #fff;
+  font-family: inherit; font-size: 0.82rem; font-weight: 500;
+  padding: 10px 20px; border-radius: 20px;
+  opacity: 0; transition: opacity .22s, transform .22s;
+  pointer-events: none; z-index: 999; white-space: nowrap;
+}
+#toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ── ANIMATE IN ── */
+@keyframes iosIn{
+  from{ opacity:0; transform:scale(.97) translateY(4px); }
+  to{   opacity:1; transform:scale(1)   translateY(0); }
+}
+.task-row{ animation: iosIn .2s ease; }
+.rec-chip{ animation: iosIn .18s ease; }
+
+@media(max-width:480px){
+  .nav-title{ font-size:1.7rem; }
+  .seg{ gap:2px; }
+  .seg-btn{ font-size:.68rem; padding:4px 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-inner">
+    <div>
+      <div class="nav-title" id="nav-title">Сегодня</div>
+      <div class="nav-sub" id="nav-sub"></div>
+    </div>
+    <div class="nav-actions">
+      <div class="notif-pill" id="notif-pill"><span class="bell">🔔</span><span id="notif-txt">Уведомления</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ADD -->
+  <div class="section">
+    <div class="add-card">
+      <input class="add-input" id="task-input" type="text" placeholder="Новая задача" maxlength="160" autocomplete="off">
+      <div class="add-controls">
+        <div class="seg" id="seg">
+          <button class="seg-btn active" data-q="q1">🔴 Срочно</button>
+          <button class="seg-btn" data-q="q2">🟢 Важно</button>
+          <button class="seg-btn" data-q="q3">🟡 Потом</button>
+          <button class="seg-btn" data-q="q4">⚫ Когда-нибудь</button>
+          <button class="seg-btn" data-q="rec">🔁 Каждый день</button>
+        </div>
+        <input class="time-input" id="remind-time" type="time">
+        <button class="add-btn" id="add-btn">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECURRING -->
+  <div class="section" id="rec-section" style="display:none">
+    <div class="section-title">Каждый день</div>
+    <div class="list-card">
+      <div class="rec-header">
+        <span class="rec-icon">🔁</span>
+        <span class="rec-label">Ежедневные привычки</span>
+        <span class="rec-prog-text" id="rec-prog-text">0 / 0</span>
+      </div>
+      <div class="rec-bar-track"><div class="rec-bar-fill" id="rec-bar" style="width:0%"></div></div>
+      <div class="rec-chips" id="rec-chips"></div>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="section">
+    <div class="section-title">Срочно и важно</div>
+    <div class="list-card" data-q="q1">
+      <div class="q-head">
+        <div class="q-dot" style="background:var(--c1)"></div>
+        <div class="q-label" style="color:var(--c1)">Делай сейчас</div>
+        <div class="q-hint">Кризис</div>
+        <div class="q-cnt" id="cnt-q1">0</div>
+      </div>
+      <div id="list-q1"></div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="section">
+    <div class="section-title">Важно, не срочно</div>
+    <div class="list-card" data-q="q2">
+      <div class="q-head">
+        <div class="q-dot" style="background:var(--c2)"></div>
+        <div class="q-label" style="color:var(--c2)">Запланируй</div>
+        <div class="q-hint">Рост</div>
+        <div class="q-cnt" id="cnt-q2">0</div>
+      </div>
+      <div id="list-q2"></div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="section">
+    <div class="section-title">Срочно, не важно</div>
+    <div class="list-card" data-q="q3">
+      <div class="q-head">
+        <div class="q-dot" style="background:var(--c3)"></div>
+        <div class="q-label" style="color:var(--c3)">Делегируй</div>
+        <div class="q-hint">Помехи</div>
+        <div class="q-cnt" id="cnt-q3">0</div>
+      </div>
+      <div id="list-q3"></div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="section">
+    <div class="section-title">Не срочно, не важно</div>
+    <div class="list-card" data-q="q4">
+      <div class="q-head">
+        <div class="q-dot" style="background:var(--c4)"></div>
+        <div class="q-label" style="color:var(--c4)">Можно удалить</div>
+        <div class="q-hint">Пожиратели времени</div>
+        <div class="q-cnt" id="cnt-q4">0</div>
+      </div>
+      <div id="list-q4"></div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="section">
+    <div class="footer-actions">
+      <button class="footer-btn" id="clear-done-btn">Убрать выполненные</button>
+      <button class="footer-btn red" id="clear-all-btn">Очистить всё</button>
+      <button class="footer-btn" id="reset-rec-btn">↺ Сбросить ежедневные</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+let tasks    = JSON.parse(localStorage.getItem('pl4-tasks') || '[]');
+let recTasks = JSON.parse(localStorage.getItem('pl4-rec')   || '[]');
+let recProg  = JSON.parse(localStorage.getItem('pl4-prog')  || '{}');
+let notifOn  = false;
+const timers = {};
+let selQ = 'q1';
+
+const LABELS = {
+  q1:'Срочно и важно', q2:'Важно, не срочно',
+  q3:'Срочно, не важно', q4:'Не срочно, не важно'
+};
+const MONTHS = ['января','февраля','марта','апреля','мая','июня',
+                'июля','августа','сентября','октября','ноября','декабря'];
+const DAYS   = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2); }
+function todayStr(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function save(){
+  localStorage.setItem('pl4-tasks', JSON.stringify(tasks));
+  localStorage.setItem('pl4-rec',   JSON.stringify(recTasks));
+  localStorage.setItem('pl4-prog',  JSON.stringify(recProg));
+}
+function toast(msg,ms=2400){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),ms);
+}
+
+// ── DATE ───────────────────────────────────────────────────────────────────
+(()=>{
+  const d=new Date();
+  const day=DAYS[d.getDay()];
+  document.getElementById('nav-title').textContent=
+    day.charAt(0).toUpperCase()+day.slice(1);
+  document.getElementById('nav-sub').textContent=
+    `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+})();
+
+// ── RESET ──────────────────────────────────────────────────────────────────
+function checkReset(){
+  if(recProg.date!==todayStr()){ recProg={date:todayStr(),done:{}}; save(); }
+}
+
+// ── NOTIFICATIONS ──────────────────────────────────────────────────────────
+async function requestNotif(){
+  if(!('Notification' in window)){ toast('Уведомления не поддерживаются'); return false; }
+  if(Notification.permission==='granted'){ notifOn=true; return true; }
+  if(Notification.permission==='denied'){ toast('Уведомления заблокированы'); return false; }
+  notifOn=(await Notification.requestPermission())==='granted';
+  return notifOn;
+}
+function sched(key,text,time,label){
+  if(!time) return;
+  const [h,m]=time.split(':').map(Number);
+  const t=new Date(); t.setHours(h,m,0,0);
+  const diff=t-Date.now(); if(diff<=0) return;
+  clearTimeout(timers[key]);
+  timers[key]=setTimeout(()=>{
+    if(!notifOn) return;
+    try{ const n=new Notification('⏰ '+label,{body:text,tag:key}); n.onclick=()=>{window.focus();n.close();}; }catch(e){}
+  },diff);
+}
+function updateNotifUI(){
+  const pill=document.getElementById('notif-pill');
+  const txt=document.getElementById('notif-txt');
+  if(notifOn){ pill.classList.add('on'); txt.textContent='Уведомления вкл'; }
+  else { pill.classList.remove('on'); txt.textContent='Уведомления'; }
+}
+document.getElementById('notif-pill').addEventListener('click',async()=>{
+  if(await requestNotif()){
+    toast('Уведомления включены');
+    tasks.forEach(t=>sched(t.id,t.text,t.remindTime,LABELS[t.quad]||'Задача'));
+    recTasks.forEach(t=>sched('r-'+t.id,t.text,t.remindTime,'Ежедневная задача'));
+  }
+  updateNotifUI();
+});
+
+// ── SEGMENT ────────────────────────────────────────────────────────────────
+document.querySelectorAll('.seg-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); selQ=btn.dataset.q;
+  });
+});
+
+// ── RENDER MATRIX ──────────────────────────────────────────────────────────
+function render(){
+  ['q1','q2','q3','q4'].forEach(q=>{
+    const wrap=document.getElementById('list-'+q);
+    const cnt=document.getElementById('cnt-'+q);
+    const qt=tasks.filter(t=>t.quad===q);
+    cnt.textContent=qt.length;
+    wrap.innerHTML='';
+    if(!qt.length){ wrap.innerHTML='<div class="q-empty">Нет задач</div>'; return; }
+    qt.forEach(task=>{
+      const row=document.createElement('div');
+      row.className='task-row'+(task.done?' done':'');
+
+      const radio=document.createElement('div'); radio.className='t-radio';
+      radio.addEventListener('click',()=>toggleDone(task.id));
+
+      const body=document.createElement('div'); body.className='t-body';
+      const tx=document.createElement('div'); tx.className='t-text'; tx.textContent=task.text;
+      body.appendChild(tx);
+      if(task.remindTime){
+        const tm=document.createElement('div'); tm.className='t-time'; tm.textContent='🔔  '+task.remindTime;
+        body.appendChild(tm);
+      }
+
+      const del=document.createElement('button'); del.className='t-del'; del.textContent='✕';
+      del.addEventListener('click',()=>deleteTask(task.id));
+
+      row.append(radio,body,del); wrap.appendChild(row);
+    });
+  });
+  updateNotifUI();
+}
+
+// ── RENDER RECURRING ───────────────────────────────────────────────────────
+function renderRec(){
+  const sec=document.getElementById('rec-section');
+  const chips=document.getElementById('rec-chips');
+  const bar=document.getElementById('rec-bar');
+  const prog=document.getElementById('rec-prog-text');
+
+  if(!recTasks.length){ sec.style.display='none'; return; }
+  sec.style.display='';
+
+  const doneN=recTasks.filter(t=>recProg.done&&recProg.done[t.id]).length;
+  const total=recTasks.length;
+  bar.style.width=(total?Math.round(doneN/total*100):0)+'%';
+
+  const now=new Date(), mid=new Date(now); mid.setHours(24,0,0,0);
+  const diff=Math.round((mid-now)/60000);
+  prog.textContent=`${doneN}/${total} · ${Math.floor(diff/60)}ч ${diff%60}м`;
+
+  chips.innerHTML='';
+  recTasks.forEach(task=>{
+    const isDone=!!(recProg.done&&recProg.done[task.id]);
+    const chip=document.createElement('div');
+    chip.className='rec-chip'+(isDone?' done':'');
+
+    const chk=document.createElement('span'); chk.className='rc-check'; chk.textContent=isDone?'✓':'○';
+    const nm=document.createElement('span'); nm.className='rc-name'; nm.textContent=task.text;
+    const tm=document.createElement('span'); tm.className='rc-time';
+    if(task.remindTime) tm.textContent=' · '+task.remindTime;
+    const dl=document.createElement('button'); dl.className='rc-del'; dl.textContent='✕';
+    dl.addEventListener('click',e=>{e.stopPropagation();deleteRec(task.id);});
+    chip.addEventListener('click',e=>{ if(!e.target.classList.contains('rc-del')) toggleRecDone(task.id); });
+    chip.append(chk,nm,tm,dl); chips.appendChild(chip);
+  });
+}
+
+// ── ACTIONS ────────────────────────────────────────────────────────────────
+function addTask(){
+  const inp=document.getElementById('task-input');
+  const time=document.getElementById('remind-time').value;
+  const text=inp.value.trim();
+  if(!text){ inp.focus(); toast('Введите задачу'); return; }
+
+  if(selQ==='rec'){
+    const t={id:uid(),text,remindTime:time||null};
+    recTasks.push(t); save(); renderRec();
+    if(time&&notifOn) sched('r-'+t.id,text,time,'Ежедневная задача');
+    toast(time&&!notifOn?'Добавлено · включите уведомления 🔔':'Добавлено в ежедневные');
+  } else {
+    const t={id:uid(),text,quad:selQ,done:false,remindTime:time||null};
+    tasks.unshift(t); save(); render();
+    if(time&&notifOn) sched(t.id,text,time,LABELS[selQ]);
+    toast(time&&!notifOn?'Добавлено · включите уведомления 🔔':'Добавлено');
+  }
+  inp.value=''; document.getElementById('remind-time').value=''; inp.focus();
+}
+
+function toggleDone(id){
+  const t=tasks.find(x=>x.id===id); if(t){t.done=!t.done;save();render();}
+}
+function deleteTask(id){
+  clearTimeout(timers[id]); tasks=tasks.filter(x=>x.id!==id); save(); render();
+}
+function toggleRecDone(id){
+  if(!recProg.done) recProg.done={};
+  recProg.done[id]=!recProg.done[id];
+  if(!recProg.done[id]) delete recProg.done[id];
+  save(); renderRec();
+}
+function deleteRec(id){
+  clearTimeout(timers['r-'+id]);
+  recTasks=recTasks.filter(x=>x.id!==id);
+  if(recProg.done) delete recProg.done[id];
+  save(); renderRec(); toast('Удалено');
+}
+
+document.getElementById('add-btn').addEventListener('click',addTask);
+document.getElementById('task-input').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();});
+document.getElementById('clear-done-btn').addEventListener('click',()=>{
+  const b=tasks.length; tasks=tasks.filter(t=>!t.done); save(); render();
+  toast(`Убрано ${b-tasks.length} выполненных`);
+});
+document.getElementById('clear-all-btn').addEventListener('click',()=>{
+  if(!confirm('Удалить все задачи?')) return;
+  tasks=[]; save(); render(); toast('Очищено');
+});
+document.getElementById('reset-rec-btn').addEventListener('click',()=>{
+  recProg={date:todayStr(),done:{}}; save(); renderRec(); toast('Ежедневные сброшены');
+});
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+(async()=>{
+  checkReset();
+  if(Notification.permission==='granted'){
+    notifOn=true;
+    tasks.forEach(t=>sched(t.id,t.text,t.remindTime,LABELS[t.quad]||''));
+    recTasks.forEach(t=>sched('r-'+t.id,t.text,t.remindTime,'Ежедневная задача'));
+  }
+  render(); renderRec(); updateNotifUI();
+  setInterval(()=>{ checkReset(); renderRec(); },60000);
+})();
+</script>
+</body>
+</html>
